@@ -31,7 +31,12 @@ Server: [deploy/EINRICHTUNG.md](deploy/EINRICHTUNG.md).
 - `sprachen.php` bildet die Kartenregeln der Trainer nach (`FC.courseUniverse`, `rodUniverse`, `pwUniverse`, `chatUniverse`, `ownUniverse`,
   `prepLesson`, `vocabCtx`, `lessonLemmas` in deren `index.html`). Ändert sich dort etwas, hier nachziehen und `tests/server.php` laufen lassen.
 - Lektionsnotizen haben `sperre = lektion:<id>` und erscheinen erst, wenn die Lektion im Trainer abgeschlossen ist (`data/u-<name>.json` → `lessons`);
-  eigene Karten `benutzer:<konto>`. Der FSRS-Lernstand und die Eselsbrücken werden **einmal** übernommen (`uebernahmen`), danach getrennt.
+  eigene Karten `benutzer:<konto>`.
+- **Gemeinsamer Lernstand** ([KONZEPT-LERNSTAND.md](KONZEPT-LERNSTAND.md)): Diese Datenbank ist die einzige Stelle für den Lernstand der
+  Sprachtrainer. `lib/lernstand-dienst.php` (eigener Namensraum, ohne `basis.php`) wird auch von `tools/lernstand-lib.php` → `sync.php` der Trainer
+  eingebunden: `laden()` mischt fc/notes/fclog/Tageslimit in deren Datei, `speichern()` übernimmt neuere Stände (je Karte gewinnt `t`), schreibt
+  Protokollzeilen (`cid` = `trainer:<q>:<schlüssel>:<t>`) und schaltet Lektionen frei. Der Abgleich ruft dasselbe `speichern()` mit der Datei auf.
+  Schnittstelle stabil halten (die Trainer hängen daran) und `php tests/lernstand.php ../italienisch` laufen lassen.
 - Trainer-Benutzername: Die Trainer tragen `REMOTE_USER` fest ein (Italienisch/Niederländisch `lukas`), Zuordnung über `trainer_benutzer`
   (Text oder je Quelle), sonst für Admins die einzige `u-*.json` (`trainer_name()`).
 - Importierte Inhalte sind in der App nicht änderbar – nur **Zusätze** (`zusaetze`: Eselsbrücke, Bild, Tags) und Pausieren/Markieren.

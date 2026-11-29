@@ -54,8 +54,8 @@ Knopf „Jetzt abgleichen“. Inhalte importierter Karten kommen immer aus der Q
   Eigene Karten, Aus dem Chat. Karten-IDs = die IDs der Trainer (`v:…`, `s:…`, `l:…`, `g:…`, `p:…`, `k:…`, `u:…`).
 - Karten einer Lektion sind erst freigeschaltet, wenn die Lektion **im Trainer abgeschlossen** ist
   (aus `data/u-<benutzer>.json`).
-- Der **FSRS-Lernstand der Trainer wird einmal übernommen** (samt Eselsbrücken), danach lernen beide
-  Apps getrennt.
+- **Gemeinsamer Lernstand** (seit 29.11.2026, siehe KONZEPT-LERNSTAND.md): Trainer und App lernen auf demselben Stand –
+  je Karte gewinnt die neuere Bewertung, Trainer-Wiederholungen erscheinen in der Statistik, das Tageslimit für neue Karten gilt über beide Apps.
 - Komfort: Sprachausgabe über die Serverstimmen der Trainer, Assimil-Originalaufnahmen, Genus-Effekte
   (männlich vereist, weiblich brennt, sächlich explodiert), antippbare Wörter mit Formentabelle.
 - **Sichtbarkeit:** der Admin gibt jedes importierte Projekt für Konten frei (Sprachkurse enthalten

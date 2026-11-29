@@ -77,7 +77,7 @@ Dann den ersten Abgleich laufen lassen (legt die Datenbank und die eingebauten P
 sudo -u www-data php bin/abgleich.php
 ```
 
-Die Ausgabe zeigt je Projekt die Zahl der Karten und, ob der Lernstand aus dem Trainer übernommen wurde (`"uebernommen": …`).
+Die Ausgabe zeigt je Projekt die Zahl der Karten und wie viele Lernstände aus dem Trainer neu übernommen wurden (`"uebernommen": …`).
 
 ### 5. nginx und Zertifikat
 
@@ -133,6 +133,24 @@ ls -l /etc/svetho/wer-schluessel                                    # root:www-d
 - Weitere Konten legst Du wie gewohnt mit `sudo htpasswd /etc/nginx/.htpasswd-svetho <name>` an. Jedes Konto bekommt eigene
   Projekte und eigenen Lernstand; die eingebauten Projekte gibst Du im Projekt unter „Einstellungen“ frei.
 - Ohne Cookie (alte Anmeldung, Schlüssel fehlt) gilt `standard_benutzer`.
+
+## Gemeinsamer Lernstand mit den Trainern
+
+Trainer und Karteikarten-App lernen auf demselben Stand (Konzept: [KONZEPT-LERNSTAND.md](../KONZEPT-LERNSTAND.md)). Dafür binden die Trainer in
+`sync.php` die Datei `lib/lernstand-dienst.php` dieser App ein. Reihenfolge beim Einspielen:
+
+```bash
+cd /var/www/karteikarten && sudo ./aktualisieren.sh            # zuerst die App (bringt lib/lernstand-dienst.php)
+cd /var/www/tschechischtrainer && sudo git pull
+cd /var/www/italiano && sudo ./aktualisieren.sh
+cd /var/www/nederlands && sudo ./aktualisieren.sh
+```
+
+- Die Trainer suchen die App unter `/var/www/karteikarten`. Liegt sie woanders oder soll ein Trainer (vorübergehend) für sich bleiben,
+  im Trainer-Ordner `lernstand.config.php` anlegen: `<?php return ['karteikarten' => '/pfad', 'aus' => false];`
+- Der erste Abgleich nach dem Umstieg führt die Stände zusammen, die seit der ersten Übernahme getrennt gelernt wurden (je Karte gewinnt die neuere Bewertung).
+- Fehler beim gemeinsamen Lernstand stören die Trainer nie: Sie speichern weiter in ihre eigene Datei und schreiben den Fehler ins PHP-Protokoll
+  (`sudo journalctl -u 'php*-fpm' | grep lernstand`).
 
 ## Aktualisieren
 

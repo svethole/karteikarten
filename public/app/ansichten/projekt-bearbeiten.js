@@ -86,7 +86,7 @@ export function einstellungenHTML(P) {
         <label class="feld">Höchstens Wiederholungen pro Tag<input class="eingabe" type="number" min="0" max="99999" name="max_wdh_pro_tag" value="${s.max_wdh_pro_tag}"></label>
         <label class="feld">Neue Karten<select class="eingabe" name="neu_mischen">${[["reihenfolge", "in Reihenfolge"], ["gemischt", "zwischen Wiederholungen"], ["zufall", "zufällig"]].map(([k, n]) => `<option value="${k}" ${k === s.neu_mischen ? "selected" : ""}>${n}</option>`).join("")}</select></label>
       </div>
-      <p class="klein leise" style="margin:0">Gilt nur für Dich. Das Tagesbudget für neue Karten teilen sich alle Decks des Projekts.</p>
+      <p class="klein leise" style="margin:0">Gilt nur für Dich. Das Tagesbudget für neue Karten teilen sich alle Decks des Projekts.${p.quelle && p.quelle !== "its" ? " Bei den Sprachkursen gilt dasselbe Limit auch im Karteikasten des Trainers; neue Karten zählen über beide Apps zusammen." : ""}</p>
       <div class="zeile ende"><button class="knopf haupt klein">Speichern</button></div></form>
 
     ${eigen ? `<form class="karte-box" data-projekt style="display:grid;gap:14px"><h3 style="margin:0">Projekt</h3>${projektFormular(p)}
