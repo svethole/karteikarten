@@ -7,6 +7,7 @@
 // Danach: Freischaltungen je Benutzer (abgeschlossene Lektionen) und einmalige Übernahme des Lernstands.
 declare(strict_types=1);
 
+require_once __DIR__ . '/../lernstand-dienst.php';
 require_once __DIR__ . '/its.php';
 require_once __DIR__ . '/sprachen.php';
 

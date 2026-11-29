@@ -9,7 +9,7 @@ Karteikarten mit Wiederholung in Abständen (FSRS-5) – der Kern von Anki als W
   Genus-Effekt, Kategorie/Deck/Tags …), die man auf Vorder- und Rückseite zieht.
 - **Lernen** im Browser, auch offline (PWA): Tasten Leertaste/Enter, 1–4, U; am Handy wischen. Bewertungen werden gesammelt abgeglichen.
 - **Eingebaute Projekte**, automatisch abgeglichen: ITS-Karteikarten, Tschechisch, Italienisch, Niederländisch (Karten aus abgeschlossenen Lektionen,
-  Lernstand der Trainer einmal übernommen, Sprachausgabe und Originalaufnahmen der Trainer).
+  gemeinsamer Lernstand mit den Trainern, Sprachausgabe und Originalaufnahmen der Trainer).
 - **Anki-Austausch** (.apkg Import/Export), **Claude-Vorschläge** beim Anlegen eigener Karten.
 
 Anforderungen: [SPEZIFIKATION.md](SPEZIFIKATION.md) · Einrichtung auf dem Server: [deploy/EINRICHTUNG.md](deploy/EINRICHTUNG.md) · Hinweise für Claude: [CLAUDE.md](CLAUDE.md)

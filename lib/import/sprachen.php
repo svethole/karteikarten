@@ -417,37 +417,16 @@ function sprachen_benutzer_abgleichen(int $projekt, string $q, string $basis, ?a
             $frei += q('INSERT OR IGNORE INTO freischaltungen (benutzer, projekt_id, sperre, zeit) VALUES (?,?,?,?)', [$b, $projekt, 'lektion:' . $lid, (int) ($l['at'] ?? $t)])->rowCount();
         }
         $info = ['fortschritt' => true, 'neu_frei' => $frei, 'lektionen_frei' => (int) qwert("SELECT COUNT(*) FROM freischaltungen WHERE benutzer = ? AND projekt_id = ? AND sperre LIKE 'lektion:%'", [$b, $projekt])];
-        if (!qwert('SELECT 1 FROM uebernahmen WHERE benutzer = ? AND quelle = ?', [$b, $q])) $info['uebernommen'] = lernstand_uebernehmen($projekt, $b, $tb, $q, $d);
+        // Laufend (nicht nur einmal): neuere Lernstände und Eselsbrücken des Trainers in den gemeinsamen Lernstand.
+        // Normalerweise erledigt das schon sync.php des Trainers; der Abgleich fängt ab, was dabei noch unbekannt war.
+        $dienst = new \Karteikarten\Lernstand\Dienst(db(), config(), false);
+        $r = $dienst->speichern($q, $tb, $d);
+        $info['uebernommen'] = $r['uebernommen'] ?? 0;
+        $info['protokolliert'] = $r['protokolliert'] ?? 0;
+        if (!qwert('SELECT 1 FROM uebernahmen WHERE benutzer = ? AND quelle = ?', [$b, $q])) {
+            q('INSERT INTO uebernahmen (benutzer, quelle, zeit, anzahl) VALUES (?,?,?,?)', [$b, $q, jetzt_ms(), $info['uebernommen']]);
+        }
         $aus[$b] = $info;
     }
     return $aus;
-}
-
-/** Einmalige Übernahme: FSRS-Stände (fc) und Eselsbrücken (notes) des Trainers */
-function lernstand_uebernehmen(int $projekt, string $b, string $tb, string $q, array $d): int
-{
-    $karten = [];
-    foreach (qalle('SELECT id, schluessel FROM karten WHERE projekt_id = ? AND schluessel IS NOT NULL', [$projekt]) as $k) $karten[$k['schluessel']] = (int) $k['id'];
-    // Eigene Karten heißen im Trainer u:<id>, hier u:<trainer-benutzer>/<id>
-    $umbenennen = fn(string $k) => preg_match('/^u:([^:\/]+)(:r)?$/', $k, $m) ? "u:$tb/{$m[1]}" . ($m[2] ?? '') : $k;
-    $n = 0;
-    foreach ((array) ($d['fc'] ?? []) as $key => $s) {
-        $kid = $karten[$umbenennen((string) $key)] ?? null;
-        if (!$kid || !is_array($s) || !in_array($s['st'] ?? '', ['learn', 'relearn', 'review'], true)) continue;
-        $n += q('INSERT OR IGNORE INTO zustand (benutzer, karte_id, st, s, d, faellig, zuletzt, erstmals, wdh, fehler, t) VALUES (?,?,?,?,?,?,?,?,?,?,?)', [
-            $b, $kid, $s['st'], (float) ($s['s'] ?? 1), (float) ($s['d'] ?? 5), (int) ($s['due'] ?? jetzt_ms()), (int) ($s['last'] ?? jetzt_ms()),
-            (int) ($s['first'] ?? $s['last'] ?? jetzt_ms()), (int) ($s['reps'] ?? 1), (int) ($s['lapses'] ?? 0), (int) ($s['t'] ?? 1),
-        ])->rowCount();
-    }
-    // Eselsbrücken: Schlüssel = Karten-ID ohne Richtung = Notiz-Schlüssel
-    $notizen = [];
-    foreach (qalle('SELECT id, schluessel FROM notizen WHERE projekt_id = ? AND schluessel IS NOT NULL', [$projekt]) as $x) $notizen[$x['schluessel']] = (int) $x['id'];
-    foreach ((array) ($d['notes'] ?? []) as $key => $m) {
-        $text = trim((string) (is_array($m) ? ($m['x'] ?? '') : $m));
-        $nid = $notizen[$umbenennen((string) $key)] ?? null;
-        if ($text === '' || !$nid) continue;
-        q('INSERT OR IGNORE INTO zusaetze (benutzer, notiz_id, notiz, geaendert) VALUES (?,?,?,?)', [$b, $nid, text_kuerzen($text, 8000), jetzt_ms()]);
-    }
-    q('INSERT INTO uebernahmen (benutzer, quelle, zeit, anzahl) VALUES (?,?,?,?)', [$b, $q, jetzt_ms(), $n]);
-    return $n;
 }
